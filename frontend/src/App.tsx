@@ -9,6 +9,10 @@ import { useFeed } from "./useFeed";
 
 type Panel = "none" | "upload" | "signin";
 
+// Where the "Back to resume" link goes. Absolute on purpose: on the gallery's own CloudFront
+// address "/" would be the gallery, not the resume. Set VITE_RESUME_URL to point elsewhere.
+const RESUME_URL = (import.meta.env.VITE_RESUME_URL as string | undefined) || "https://tedthorpe.com/";
+
 export default function App() {
   const feed = useFeed();
   const [owner, setOwner] = useState<Owner | null>(null);
@@ -37,9 +41,11 @@ export default function App() {
   return (
     <>
       <header className="top">
+        <a className="back" href={RESUME_URL}>
+          <span aria-hidden="true">←</span> Back to resume
+        </a>
         <h1>Photographs</h1>
-        <nav aria-label="Site">
-          <a href="/">Ted Thorpe</a>
+        <nav aria-label="Owner">
           {owner ? (
             <>
               <button type="button" className="link" aria-expanded={panel === "upload"} onClick={() => setPanel(panel === "upload" ? "none" : "upload")}>

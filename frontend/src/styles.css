@@ -65,6 +65,9 @@ button.link {
   flex-wrap: wrap;
   padding: 1.5rem clamp(0.75rem, 3vw, 2rem) 1.25rem;
 }
+/* A line of its own above the title. */
+.top .back { flex: 0 0 100%; color: var(--muted); font-size: 0.95rem; text-decoration: none; }
+.top .back:hover { color: var(--ink); text-decoration: underline; }
 .top h1 { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; }
 .top nav { display: flex; gap: 1.5rem; align-items: baseline; }
 .top nav a { text-decoration: none; }
