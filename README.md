@@ -24,7 +24,7 @@ scripts/     deploy.sh builds and ships everything
 
 **Who can write.** Cognito self sign-up is off, and the API also requires the `owner` group in the token. Both locks must be bypassed to upload.
 
-**One address.** CloudFront serves the app (S3), `/photos/*` (S3) and `/api/*` (API Gateway) from a single hostname, so there's no CORS on the API. A small CloudFront function removes `/projects/flickr` from the path, so the same distribution works at its own address and when the resume site forwards `/projects/flickr/*` to it.
+**One address.** CloudFront serves the app (S3), `/photos/*` (S3) and `/api/*` (API Gateway) from a single hostname, so there's no CORS on the API. A small CloudFront function removes `/projects/flickr` from the path, so the same distribution works at its own address and when the resume site forwards `/projects/flickr/*` to it. The cache behaviors in `terraform/cdn.tf` are written with the prefix (`/projects/flickr/api/*`, not `/api/*`) because CloudFront chooses a behavior from the path the browser sent, before that function runs.
 
 ## Deploy
 

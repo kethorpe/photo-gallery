@@ -58,6 +58,10 @@ resource "aws_cloudfront_function" "strip_mount" {
       if (uri === prefix || uri.indexOf(prefix + "/") === 0) {
         uri = uri.substring(prefix.length) || "/";
       }
+      // Don't rely on default_root_object for a rewritten URI: ask for the file directly.
+      if (uri === "/") {
+        uri = "/index.html";
+      }
       request.uri = uri;
       return request;
     }
@@ -110,8 +114,13 @@ resource "aws_cloudfront_distribution" "gallery" {
   }
 
   # Photo files. Each variant is immutable, so they cache for a year.
+  #
+  # Every path_pattern below includes the mount path. CloudFront picks a behavior from the
+  # path the viewer sent, BEFORE the strip_mount function rewrites it, so a pattern such as
+  # "/api/*" would never match "/projects/flickr/api/..." and the request would fall through
+  # to the default behavior (GET/HEAD only, S3), which answers POST with a 403.
   ordered_cache_behavior {
-    path_pattern           = "/photos/*"
+    path_pattern           = "${var.mount_path}/photos/*"
     target_origin_id       = "photos"
     viewer_protocol_policy = "redirect-to-https"
     allowed_methods        = ["GET", "HEAD"]
@@ -125,9 +134,9 @@ resource "aws_cloudfront_distribution" "gallery" {
     }
   }
 
-  # The public feed (exactly /api/photos). Cached for 30 seconds.
+  # The public feed (exactly <mount>/api/photos). Cached for 30 seconds.
   ordered_cache_behavior {
-    path_pattern           = "/api/photos"
+    path_pattern           = "${var.mount_path}/api/photos"
     target_origin_id       = "api"
     viewer_protocol_policy = "https-only"
     allowed_methods        = ["GET", "HEAD"]
@@ -143,7 +152,7 @@ resource "aws_cloudfront_distribution" "gallery" {
 
   # Everything else on the API (uploads, deletes). Never cached.
   ordered_cache_behavior {
-    path_pattern             = "/api/*"
+    path_pattern             = "${var.mount_path}/api/*"
     target_origin_id         = "api"
     viewer_protocol_policy   = "https-only"
     allowed_methods          = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
